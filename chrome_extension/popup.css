@@ -1,0 +1,99 @@
+body {
+  width: 360px;
+  margin: 0;
+  padding: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+h1 { font-size: 15px; margin: 0; }
+.badge {
+  background: #0f172a;
+  color: #93c5fd;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.kv {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+.status {
+  margin-top: 6px;
+  padding: 6px 8px;
+  background: #eff6ff;
+  color: #1e40af;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.error {
+  margin-top: 6px;
+  padding: 6px 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border-radius: 6px;
+  font-size: 12px;
+}
+label {
+  display: block;
+  font-size: 11px;
+  color: #475569;
+  margin: 6px 0 3px;
+}
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.actions {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+button {
+  flex: 1;
+  padding: 8px 6px;
+  border: none;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #2563eb;
+  color: #fff;
+}
+button.secondary { background: #334155; }
+button.danger { background: #dc2626; }
+button.success { background: #16a34a; }
+button.ghost { background: #e2e8f0; color: #0f172a; }
+.footer { text-align: right; }
+button.link {
+  background: transparent;
+  color: #64748b;
+  font-weight: 400;
+  padding: 2px 0;
+  flex: none;
+}

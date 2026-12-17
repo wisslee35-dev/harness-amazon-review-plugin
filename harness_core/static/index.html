@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>跨境 AI Harness 桌面工作台 v3.0</title>
+<style>
+  :root {
+    --bg: #f5f8ff;
+    --sidebar-bg: #f8fafd;
+    --surface: #ffffff;
+    --surface-soft: #f1f5fb;
+    --border: #e5ebf5;
+    --border-strong: #d4deee;
+    --text: #0f172a;
+    --text-2: #475569;
+    --muted: #8a98ae;
+    --primary: #3b6ef6;
+    --primary-soft: #eef3ff;
+    --primary-hover: #2959dc;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 12px 32px rgba(30, 64, 175, 0.08);
+    --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+  input, textarea, select, pre, .selectable { user-select: text; }
+
+  /* 登录界面（浅蓝白现代风） */
+  #login-screen {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 80% 85%, rgba(99, 146, 255, 0.22), transparent 45%),
+      radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.16), transparent 42%),
+      linear-gradient(135deg, #f7faff 0%, #edf3ff 100%);
+  }
+  .login-card {
+    width: 410px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 34px;
+    box-shadow: var(--shadow-lg);
+  }
+  .brand-orb {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: linear-gradient(135deg, #2563eb 0%, #38bdf8 55%, #6366f1 100%);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 20px;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+  }
+  .login-head { display: flex; align-items: center; gap: 13px; margin-bottom: 24px; }
+  .login-head h1 { font-size: 19px; font-weight: 700; color: var(--text); }
+  .login-head p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .field { margin-bottom: 15px; }
+  .field label { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 6px; font-weight: 500; }
+  .input {
+    width: 100%; padding: 10px 13px; border-radius: 10px;
+    border: 1px solid var(--border-strong); background: #fff; color: var(--text);
+    font-size: 13.5px; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,110,246,0.12); }
+  .btn {
+    padding: 9px 15px; border-radius: 10px; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 600; transition: all .15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-soft { background: var(--surface-soft); color: var(--text-2); border: 1px solid var(--border); }
+  .btn-soft:hover { background: #e8effc; color: var(--text); }
+  .btn-danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+  .btn-danger:hover { background: #fee2e2; }
+  .btn-full { width: 100%; padding: 11px; font-size: 14px; }
+  .quick-row { display: flex; gap: 8px; margin-top: 12px; }
+  .quick-row .btn { flex: 1; font-size: 12px; padding: 7px 10px; }
+  .err-msg { color: var(--danger); font-size: 12px; margin-top: 10px; min-height: 18px; }
+
+  /* 桌面主壳 */
+  #app-screen { display: none; height: 100vh; flex-direction: row; background: var(--bg); }
+
+  /* 左侧栏（星原 AI 同款精简导航 + 工作区） */
+  .sidebar {
+    width: 234px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 14px 12px;
+    flex-shrink: 0;
+  }
+  .side-brand {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 6px 14px;
+  }
+  .side-brand-left { display: flex; align-items: center; gap: 9px; }
+  .side-brand .brand-orb { width: 30px; height: 30px; font-size: 14px; border-radius: 9px; }
+  .side-brand span { font-size: 15px; font-weight: 700; color: var(--text); }
+  .new-chat-btn {
+    width: 100%; padding: 9px 12px; border-radius: 10px;
+    background: #fff; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer;
+    box-shadow: var(--shadow-sm); margin-bottom: 12px;
+  }
+  .new-chat-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .kbd { font-size: 11px; color: var(--muted); font-weight: 400; }
+
+  .nav-group { display: flex; flex-direction: column; gap: 3px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 11px; border-radius: 9px;
+    font-size: 13px; color: var(--text-2); cursor: pointer; transition: all .15s;
+  }
+  .nav-item:hover { background: #edf2fb; color: var(--text); }
+  .nav-item.active { background: #ffffff; color: var(--primary); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+  .ws-section { flex: 1; overflow-y: auto; padding-top: 12px; }
+  .ws-title { font-size: 11.5px; color: var(--muted); padding: 0 8px 8px; font-weight: 600; display: flex; justify-content: space-between; }
+  .ws-item {
+    padding: 7px 10px; border-radius: 8px; font-size: 12.5px; color: var(--text-2);
+    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-bottom: 2px;
+  }
+  .ws-item:hover { background: #edf2fb; color: var(--text); }
+  .ws-item.active { background: #e8f0fe; color: var(--primary); font-weight: 600; }
+
+  .side-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .user-chip { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text-2); overflow: hidden; }
+  .dot-online { width: 8px; height: 8px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
+  .role-tag {
+    font-size: 10.5px; padding: 1px 6px; border-radius: 999px; font-weight: 600;
+  }
+  .role-admin { background: #dcfce7; color: #15803d; }
+  .role-operator { background: #fef3c7; color: #b45309; }
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; cursor: pointer; color: var(--text-2); font-size: 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:hover { background: #e9effa; color: var(--text); }
+
+  /* 右侧主区域 */
+  .main-area {
+    flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative;
+    background:
+      radial-gradient(circle at 85% 92%, rgba(99, 146, 255, 0.16), transparent 44%),
+      linear-gradient(180deg, #fafcff 0%, #f3f7ff 100%);
+  }
+  .topbar {
+    height: 48px; padding: 0 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(229, 235, 245, 0.7);
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(8px);
+    flex-shrink: 0;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--text); }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .status-pill {
+    font-size: 11.5px; padding: 4px 10px; border-radius: 999px;
+    background: #fff; border: 1px solid var(--border); color: var(--text-2);
+  }
+
+  .view-panel { display: none; flex: 1; overflow: hidden; }
+  .view-panel.active { display: flex; flex-direction: column; }
+
+  /* 1. 对话视图：欢迎态 + 左右分栏态 */
+  .chat-layout { flex: 1; display: flex; overflow: hidden; }
+  .chat-left { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+
+  /* 居中欢迎页（图4同款） */
+  .welcome-stage {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px 32px 60px;
+  }
+  .welcome-orb {
+    width: 56px; height: 56px; border-radius: 18px;
+    background: linear-gradient(135deg, #2563eb 0%, #06b6d4 55%, #6366f1 100%);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 26px; font-weight: 800;
+    box-shadow: 0 14px 30px rgba(37, 99, 235, 0.28);
+    margin-bottom: 18px;
+  }
+  .welcome-title { font-size: 28px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+  .welcome-sub { font-size: 13.5px; color: var(--muted); margin-top: 8px; margin-bottom: 26px; }
+
+  /* 悬浮大圆角输入盒（图4 & 图6同款） */
+  .composer-wrap { width: 100%; max-width: 720px; position: relative; }
+  .composer-wrap.docked { max-width: 100%; padding: 12px 22px 16px; background: rgba(255,255,255,0.75); border-top: 1px solid var(--border); }
+  .composer-meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-2); margin-bottom: 8px; padding: 0 4px; }
+  .composer-box {
+    background: #fff;
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 12px 14px 10px;
+    box-shadow: var(--shadow-md);
+    transition: border-color .15s;
+  }
+  .composer-box:focus-within { border-color: var(--primary); }
+  .composer-box textarea {
+    width: 100%; border: none; outline: none; resize: none;
+    font-family: inherit; font-size: 14px; line-height: 1.55;
+    color: var(--text); min-height: 48px; max-height: 150px; background: transparent;
+  }
+  .composer-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 8px; padding-top: 6px;
+  }
+  .composer-left { display: flex; align-items: center; gap: 8px; }
+  .composer-right { display: flex; align-items: center; gap: 8px; position: relative; }
+  .mini-pill {
+    padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: #f8fafd; color: var(--text-2); font-size: 12px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .mini-pill:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .send-circle {
+    width: 34px; height: 34px; border-radius: 50%; border: none;
+    background: linear-gradient(135deg, #3b6ef6, #6366f1); color: #fff;
+    font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 14px rgba(59, 110, 246, 0.3);
+  }
+  .send-circle:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* 弹出式模型选择器（图6同款） */
+  .model-popover {
+    position: absolute; right: 0; bottom: 46px; width: 280px;
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: var(--shadow-lg); padding: 10px; display: none; z-index: 50;
+  }
+  .model-popover.open { display: block; }
+  .pop-sec { font-size: 11px; color: var(--muted); padding: 6px 8px 4px; font-weight: 600; }
+  .pop-opt {
+    padding: 8px 10px; border-radius: 8px; font-size: 12.5px; color: var(--text);
+    cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  }
+  .pop-opt:hover { background: var(--surface-soft); }
+  .pop-opt.selected { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .effort-row { display: flex; gap: 6px; padding: 4px 6px 6px; }
+  .effort-btn {
+    flex: 1; padding: 5px 0; border-radius: 7px; border: 1px solid var(--border);
+    background: #fff; font-size: 11.5px; cursor: pointer; color: var(--text-2);
+  }
+  .effort-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .welcome-chips { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; justify-content: center; }
+  .scene-chip {
+    padding: 8px 14px; border-radius: 999px; background: #fff;
+    border: 1px solid var(--border); font-size: 12.5px; color: var(--text-2);
+    cursor: pointer; box-shadow: var(--shadow-sm); transition: all .15s;
+  }
+  .scene-chip:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-1px); }
+
+  /* 对话流区（图5左栏同款） */
+  .chat-stream-stage { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+  .stream-tabs {
+    display: flex; gap: 18px; padding: 8px 22px 0; border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.65);
+  }
+  .stream-tab {
+    padding: 7px 2px 9px; font-size: 13px; color: var(--muted); cursor: pointer;
+    border-bottom: 2px solid transparent; font-weight: 600;
+  }
+  .stream-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .messages-list {
+    flex: 1; overflow-y: auto; padding: 18px 24px; display: flex; flex-direction: column; gap: 16px;
+  }
+  .bubble-user {
+    align-self: flex-end; max-width: 78%;
+    background: #e8f0fe; color: #1e3a8a;
+    padding: 11px 15px; border-radius: 14px 14px 4px 14px;
+    font-size: 13.5px; line-height: 1.6; white-space: pre-wrap;
+  }
+  .bubble-ai {
+    align-self: flex-start; max-width: 92%;
+    background: #fff; border: 1px solid var(--border);
+    padding: 14px 18px; border-radius: 14px;
+    font-size: 13.5px; line-height: 1.7; box-shadow: var(--shadow-sm);
+    white-space: pre-wrap;
+  }
+  .trace-summary {
+    font-size: 12px; color: var(--text-2); background: var(--surface-soft);
+    border: 1px solid var(--border); border-radius: 9px;
+    padding: 7px 11px; margin-bottom: 10px;
+  }
+  .trace-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .trace-chip {
+    font-size: 11px; padding: 2px 8px; border-radius: 6px;
+    background: #dcfce7; color: #166534; font-weight: 600;
+  }
+  .ai-meta { font-size: 11px; color: var(--muted); margin-top: 10px; display: flex; gap: 12px; }
+
+  /* 右侧实时产物预览分栏（图5右栏同款） */
+  .preview-pane {
+    width: 44%; min-width: 340px; max-width: 560px;
+    border-left: 1px solid var(--border);
+    background: #fff; display: none; flex-direction: column;
+  }
+  .preview-pane.open { display: flex; }
+  .preview-head {
+    padding: 10px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; font-weight: 600;
+  }
+  .preview-body { flex: 1; overflow-y: auto; padding: 16px; font-size: 13px; line-height: 1.65; }
+
+  /* 通用内容页 */
+  .page-scroll { flex: 1; overflow-y: auto; padding: 22px 28px; }
+  .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+  .page-header h2 { font-size: 20px; font-weight: 700; }
+  .card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; box-shadow: var(--shadow-sm); margin-bottom: 16px;
+  }
+  .card h3 { font-size: 14.5px; margin-bottom: 12px; color: var(--text); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px; }
+  .kpi-val { font-size: 24px; font-weight: 700; margin: 6px 0 3px; color: var(--text); }
+  .kpi-label { font-size: 12px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; }
+
+  /* 插件开关卡片（图3同款） */
+  .plugin-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px;
+    background: #fff; margin-bottom: 10px;
+  }
+  .switch {
+    width: 40px; height: 22px; border-radius: 999px; background: var(--primary);
+    position: relative; cursor: pointer; flex-shrink: 0;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 3px; right: 3px;
+    width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  }
+
+  /* 自动化任务卡片（图2同款） */
+  .auto-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 13px;
+    padding: 15px 17px; cursor: pointer; transition: all .15s;
+  }
+  .auto-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .auto-card h4 { font-size: 14px; margin-bottom: 5px; }
+  .auto-card p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  .bar-row { margin-bottom: 10px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: var(--text-2); }
+  .bar-track { height: 7px; background: #eef2f9; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #3b6ef6, #38bdf8); border-radius: 999px; }
+  .bar-fill.danger { background: linear-gradient(90deg, #ef4444, #f97316); }
+
+  .code-pre {
+    background: #f8fafd; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; font-family: Consolas, monospace; font-size: 12px;
+    white-space: pre-wrap; color: var(--text-2); max-height: 420px; overflow: auto;
+  }
+  .toast {
+    position: fixed; right: 20px; bottom: 20px;
+    background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+    font-size: 12.5px; box-shadow: var(--shadow-lg); display: none; z-index: 999;
+  }
+</style>
+</head>
+<body>
+
+<!-- 登录界面 -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-head">
+      <div class="brand-orb">H</div>
+      <div>
+        <h1>跨境 AI Harness 工作台</h1>
+        <p>LangChain Deep Agents · 可插拔 SKILL.md · 本地 RBAC 登录</p>
+      </div>
+    </div>
+    <div class="field">
+      <label>账号</label>
+      <input id="login-user" class="input" value="admin" placeholder="输入用户名，如 admin / ops" />
+    </div>
+    <div class="field">
+      <label>密码</label>
+      <input id="login-pass" type="password" class="input" value="admin123" placeholder="输入密码" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()">进入工作台</button>
+    <div class="quick-row">
+      <button class="btn btn-soft" onclick="fillAccount('admin','admin123')">管理员 (admin)</button>
+      <button class="btn btn-soft" onclick="fillAccount('ops','ops123')">运营专员 (ops)</button>
+    </div>
+    <div id="login-error" class="err-msg"></div>
+  </div>
+</div>
+
+<!-- 桌面主工作台 -->
+<div id="app-screen">
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="side-brand-left">
+        <div class="brand-orb">H</div>
+        <span>星原 Harness</span>
+      </div>
+    </div>
+    <button class="new-chat-btn" onclick="startNewChat()">
+      <span>＋ 新会话</span>
+      <span class="kbd">Ctrl+N</span>
+    </button>
+
+    <nav class="nav-group">
+      <div class="nav-item active" data-view="chat" onclick="switchView('chat', this)">💬 智能工作台</div>
+      <div class="nav-item" data-view="insights" onclick="switchView('insights', this)">🌐 采集与洞察看板</div>
+      <div class="nav-item" data-view="files" onclick="switchView('files', this)">📁 文件管理</div>
+      <div class="nav-item" data-view="plugins" onclick="switchView('plugins', this)">🧩 插件中心</div>
+      <div class="nav-item" data-view="automation" onclick="switchView('automation', this)">⏰ 自动化任务</div>
+    </nav>
+
+    <div class="ws-section">
+      <div class="ws-title"><span>工作区 · 已入库竞品</span><span id="ws-count">0</span></div>
+      <div id="ws-products"></div>
+    </div>
+
+    <div class="side-footer">
+      <div class="user-chip">
+        <span class="dot-online"></span>
+        <span id="footer-user" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">-</span>
+        <span id="footer-role" class="role-tag">-</span>
+      </div>
+      <div style="display:flex;gap:2px">
+        <button class="icon-btn" title="权限与系统设置" onclick="switchView('settings', null)">⚙️</button>
+        <button class="icon-btn" title="切换账号/退出" onclick="doLogout()">↪️</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span id="top-title">智能工作台</span>
+      </div>
+      <div class="topbar-right">
+        <span class="status-pill" id="top-model-pill">模型：加载中...</span>
+        <button class="btn btn-soft" style="padding:5px 10px;font-size:12px" onclick="togglePreviewPane()">◫ 右侧预览栏</button>
+      </div>
+    </header>
+
+    <!-- 1. 对话主舞台（欢迎态 + 左右分栏） -->
+    <section id="view-chat" class="view-panel active">
+      <div class="chat-layout">
+        <div class="chat-left">
+          <!-- 居中欢迎态 -->
+          <div id="welcome-stage" class="welcome-stage">
+            <div class="welcome-orb">H</div>
+            <div class="welcome-title">你好，我是跨境 AI Harness 工作台</div>
+            <div class="welcome-sub">基于 LangChain Deep Agents + 可插拔 SKILL.md · 支持粘贴 Amazon 链接实时爬取与纠偏分析</div>
+
+            <div class="composer-wrap">
+              <div class="composer-meta">
+                <span>📁 workspace</span>
+                <span>✨ Deep Agents 自主编排</span>
+              </div>
+              <div class="composer-box">
+                <textarea id="welcome-input" placeholder="粘贴 Amazon 链接（如 https://www.amazon.de/dp/B0CCXDC51S）让我实时爬取评论，或提问分析差评痛点..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendFrom('welcome-input');}"></textarea>
+                <div class="composer-bar">
+                  <div class="composer-left">
+                    <span class="mini-pill" onclick="insertSampleCrawl()">＋ 插入竞品链接示例</span>
+                    <span class="mini-pill" id="welcome-rbac-pill">🛡 RBAC 隔离</span>
+                  </div>
+                  <div class="composer-right">
+                    <span class="mini-pill" onclick="toggleModelPopover('welcome-pop')">
+                      <span class="model-btn-label">deepseek-chat · 中</span> ▾
+                    </span>
+                    <button class="send-circle" onclick="sendFrom('welcome-input')">↑</button>
+                    <div id="welcome-pop" class="model-popover"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="welcome-chips">
+              <span class="scene-chip" onclick="quickAsk('请爬取 https://www.amazon.de/dp/B0CCXDC51S 的最新评论并告诉我降级过程和核心洞察')">🕷️ 实时爬取竞品链接</span>
+              <span class="scene-chip" onclick="quickAsk('请分析已入库竞品 B0GDFC6T4M 的分层加权纠偏结果和 1-2 星差评痛点，附真实差评原文')">📊 分层纠偏痛点分析</span>
+              <span class="scene-chip" onclick="quickAsk('请为 B0CCXDC51S 一键导出 Excel/HTML/Markdown 三合一研报')">📑 一键生成研报</span>
+              <span class="scene-chip" onclick="quickAsk('检查多账号防限流调度池与 Playwright 三级降级调度器状态')">🛡️ 防风控状态巡检</span>
+            </div>
+          </div>
+
+          <!-- 对话流态 -->
+          <div id="stream-stage" class="chat-stream-stage">
+            <div class="stream-tabs">
+              <div class="stream-tab active" id="stab-chat" onclick="setStreamMode('chat')">对话</div>
+              <div class="stream-tab" id="stab-trace" onclick="setStreamMode('trace')">工具轨迹</div>
+            </div>
+            <div id="messages-list" class="messages-list"></div>
+            <div class="composer-wrap docked">
+              <div class="composer-box">
+                <textarea id="docked-input" rows="2" placeholder="继续追问，或粘贴新的 Amazon 链接实时爬取评论..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendFrom('docked-input');}"></textarea>
+                <div class="composer-bar">
+                  <div class="composer-left">
+                    <span class="mini-pill" onclick="insertSampleCrawl('docked-input')">＋ 粘贴竞品链接</span>
+                  </div>
+                  <div class="composer-right">
+                    <span class="mini-pill" onclick="toggleModelPopover('docked-pop')">
+                      <span class="model-btn-label">deepseek-chat · 中</span> ▾
+                    </span>
+                    <button id="docked-send-btn" class="send-circle" onclick="sendFrom('docked-input')">↑</button>
+                    <div id="docked-pop" class="model-popover"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧实时产物预览分栏 -->
+        <aside id="preview-pane" class="preview-pane">
+          <div class="preview-head">
+            <span id="preview-pane-title">实时产物与数据预览</span>
+            <button class="icon-btn" onclick="togglePreviewPane(false)">✕</button>
+          </div>
+          <div id="preview-pane-body" class="preview-body selectable">
+            <p style="color:var(--muted)">当你让 Agent 爬取竞品、分析痛点或导出研报时，这里会自动展示最新研报与数据摘要。</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. 采集与洞察看板 -->
+    <section id="view-insights" class="view-panel">
+      <div class="page-scroll">
+        <div class="page-header">
+          <h2>🌐 竞品实时采集与分层纠偏看板</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="direct-crawl-url" class="input" style="width:280px" placeholder="输入 Amazon 链接或 ASIN，如 B0CCXDC51S" />
+            <button id="direct-crawl-btn" class="btn btn-primary" onclick="runDirectCrawl()">Playwright 速采</button>
+            <button class="btn btn-soft" onclick="openInChromeForDeepCrawl()">🔗 打开 Chrome 交给插件深采</button>
+          </div>
+        </div>
+        <div class="card" style="background:#eef4ff;border-color:#c7d9ff;padding:11px 16px;font-size:12.5px;color:#1e40af">
+          💡 <strong>双引擎采集已直连（端口 8015）</strong>：Playwright 负责免登录 30s 速采摸底（8~15条）；如需突破 100 条截断深采 400+ 条，点击右上「打开 Chrome 交给插件深采」，在 Chrome 插件点「推送到工作台」即可自动入库并刷新本看板！
+        </div>
+        <div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <select id="asin-select" class="input" style="max-width:440px" onchange="loadInsights()"></select>
+          <button class="btn btn-soft" onclick="loadInsights()">刷新数据</button>
+          <button class="btn btn-primary" onclick="exportCurrentAsin()">一键导出 Excel / HTML / MD</button>
+        </div>
+        <div class="grid-4">
+          <div class="card"><div class="kpi-label">已分析去重评论</div><div id="kpi-total" class="kpi-val">-</div><div id="kpi-vp" class="kpi-label">-</div></div>
+          <div class="card"><div class="kpi-label">样本原始均星</div><div id="kpi-raw-star" class="kpi-val">-</div><div class="kpi-label">受 100 条截断偏差影响</div></div>
+          <div class="card"><div class="kpi-label">分层加权纠偏均星</div><div id="kpi-cor-star" class="kpi-val" style="color:var(--primary)">-</div><div class="kpi-label">权重 = 站内真实占比 / 样本占比</div></div>
+          <div class="card"><div class="kpi-label">1-2 星差评数</div><div id="kpi-neg" class="kpi-val" style="color:var(--danger)">-</div><div class="kpi-label">原文与译文证据可溯源</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><h3>核心关注点（纠偏后占比）</h3><div id="focus-bars"></div></div>
+          <div class="card"><h3>1-2 星差评集中痛点</h3><div id="neg-bars"></div></div>
+        </div>
+        <div class="card">
+          <h3>变体差评拆解</h3>
+          <table><thead><tr><th>变体</th><th>样本数</th><th>均星</th><th>差评率</th></tr></thead><tbody id="variant-tbody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 文件管理 -->
+    <section id="view-files" class="view-panel">
+      <div class="page-scroll">
+        <div class="page-header">
+          <h2>📁 受控沙箱文件管理</h2>
+          <div style="display:flex;gap:8px">
+            <select id="file-root-select" class="input" style="width:190px" onchange="loadFiles()">
+              <option value="exports">exports/ (研报导出)</option>
+              <option value="workspace">workspace/ (工作区)</option>
+            </select>
+            <input id="new-file-name" class="input" style="width:180px" placeholder="新建文件名如 note.md" />
+            <button class="btn btn-primary" onclick="createDemoNote()">新建工作区笔记</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>文件列表（FilesystemBackend 沙箱防 ../ 穿越）</h3>
+            <table><thead><tr><th>文件名</th><th>大小</th><th>操作</th></tr></thead><tbody id="files-tbody"></tbody></table>
+          </div>
+          <div class="card">
+            <h3 id="file-preview-title">文件在线预览</h3>
+            <pre id="file-preview-box" class="code-pre">点击左侧文件即可安全预览内容</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 插件中心 -->
+    <section id="view-plugins" class="view-panel">
+      <div class="page-scroll">
+        <div class="page-header">
+          <h2>🧩 插件中心（动态发现 SKILL.md + Tool）</h2>
+          <button class="btn btn-soft" onclick="loadSkills()">刷新扫描</button>
+        </div>
+        <div id="plugins-list"></div>
+        <div class="card">
+          <h3>内置底座能力与 Playwright 三级防风控降级池</h3>
+          <table>
+            <thead><tr><th>策略等级</th><th>优先级</th><th>成功</th><th>失败</th><th>成功率</th><th>冷却状态</th><th>最近信号</th></tr></thead>
+            <tbody id="fallback-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 自动化任务 -->
+    <section id="view-automation" class="view-panel">
+      <div class="page-scroll">
+        <div class="page-header">
+          <h2>⏰ 自动化巡检与快捷任务</h2>
+          <span style="font-size:12.5px;color:var(--muted)">点击下方任意场景模板，立即交由 Deep Agents 编排执行</span>
+        </div>
+        <div class="grid-2">
+          <div class="auto-card" onclick="runAutoTask('列出本地所有已入库 Amazon 竞品，并对评分数最多的商品做分层加权纠偏与差评痛点汇报')">
+            <h4>📊 每日竞品差评巡检日报</h4>
+            <p>自动扫描已入库竞品，定位 1-2 星集中痛点并输出优先级改进建议。</p>
+          </div>
+          <div class="auto-card" onclick="runAutoTask('请爬取 https://www.amazon.de/dp/B0CCXDC51S 的最新公开评论并汇报 Playwright 三级降级过程')">
+            <h4>🕷️ Amazon 公开页防风控实采任务</h4>
+            <p>走 Playwright L1 → L2 → L3 三级降级实时抓取，自动入库并更新纠偏指标。</p>
+          </div>
+          <div class="auto-card" onclick="runAutoTask('为 B0GDFC6T4M 一键导出 Excel/HTML/Markdown 三合一研报并列出 exports 目录下所有研报文件')">
+            <h4>📑 一键交付选品研报（Excel + HTML + MD）</h4>
+            <p>确定性代码生成 4-Sheet 交叉表、离线 HTML 与 Markdown 研报并归档至沙箱。</p>
+          </div>
+          <div class="auto-card" onclick="runAutoTask('检查多账号防限流调度池和 Playwright 三级降级调度器健康状态，给出风控排查建议')">
+            <h4>🛡️ 防限流与冷却退避健康巡检</h4>
+            <p>核查 180s→360s→600s 冷却阶梯与 Profile 槽位健康度，预防采集熔断。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 权限与底座设置 -->
+    <section id="view-settings" class="view-panel">
+      <div class="page-scroll">
+        <div class="page-header"><h2>⚙️ Harness 底座配置与 RBAC 团队权限</h2></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>团队 RBAC 账号列表（PBKDF2 加盐 · 零密码泄露）</h3>
+            <table><thead><tr><th>用户名</th><th>显示名</th><th>角色</th><th>状态</th></tr></thead><tbody id="users-tbody"></tbody></table>
+            <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+              <input id="new-u-name" class="input" style="flex:1;min-width:100px" placeholder="新用户名" />
+              <input id="new-u-pass" class="input" style="flex:1;min-width:100px" placeholder="密码(>=6位)" />
+              <select id="new-u-role" class="input" style="width:115px"><option value="operator">operator</option><option value="admin">admin</option></select>
+              <button class="btn btn-primary" onclick="createTeamUser()">新增账号</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>当前生效的 Harness 参数（支持在输入框右下角随时切换）</h3>
+            <div id="settings-cfg-summary" class="code-pre">加载中...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let authToken = localStorage.getItem("harness_token") || "";
+let currentUser = null;
+let currentConfig = null;
+let chatMessagesCache = [];
+let streamMode = "chat";
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.style.display = "none", 3200);
+}
+function fillAccount(u, p) {
+  document.getElementById("login-user").value = u;
+  document.getElementById("login-pass").value = p;
+}
+async function api(path, opts = {}) {
+  const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+  if (authToken) headers["Authorization"] = "Bearer " + authToken;
+  const res = await fetch(path, Object.assign({}, opts, { headers }));
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.detail || ("HTTP " + res.status));
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+async function doLogin() {
+  const username = document.getElementById("login-user").value.trim();
+  const password = document.getElementById("login-pass").value;
+  document.getElementById("login-error").textContent = "";
+  try {
+    const data = await api("/api/auth/login", { method: "POST", body: JSON.stringify({ username, password }) });
+    authToken = data.token;
+    localStorage.setItem("harness_token", authToken);
+    await enterApp();
+  } catch (e) {
+    document.getElementById("login-error").textContent = "登录失败：" + e.message;
+  }
+}
+
+async function doLogout() {
+  try { await api("/api/auth/logout", { method: "POST" }); } catch {}
+  authToken = "";
+  localStorage.removeItem("harness_token");
+  document.getElementById("app-screen").style.display = "none";
+  document.getElementById("login-screen").style.display = "flex";
+}
+
+async function enterApp() {
+  try { currentUser = await api("/api/auth/me"); }
+  catch { doLogout(); return; }
+
+  document.getElementById("login-screen").style.display = "none";
+  document.getElementById("app-screen").style.display = "flex";
+  document.getElementById("footer-user").textContent = currentUser.username;
+  const rEl = document.getElementById("footer-role");
+  rEl.textContent = currentUser.role === "admin" ? "管理员" : "运营";
+  rEl.className = "role-tag " + (currentUser.role === "admin" ? "role-admin" : "role-operator");
+  document.getElementById("welcome-rbac-pill").textContent = currentUser.role === "admin" ? "🛡 完全权限 (admin)" : "🛡 只读运营 (ops)";
+
+  await Promise.all([loadHarnessConfig(), loadChatHistory(), loadProducts(), loadSkills(), loadFiles(), loadFallbackStatus(), loadUsers()]);
+}
+
+function switchView(viewId, navEl) {
+  document.querySelectorAll(".view-panel").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-" + viewId).classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  if (navEl) navEl.classList.add("active");
+  const titles = { chat: "智能工作台", insights: "采集与洞察看板", files: "文件管理", plugins: "插件中心", automation: "自动化任务", settings: "底座配置与 RBAC 权限" };
+  document.getElementById("top-title").textContent = titles[viewId] || viewId;
+}
+
+function startNewChat() {
+  switchView("chat", document.querySelector('.nav-item[data-view="chat"]'));
+  document.getElementById("welcome-stage").style.display = "flex";
+  document.getElementById("stream-stage").style.display = "none";
+  document.getElementById("welcome-input").focus();
+}
+
+function togglePreviewPane(force) {
+  const p = document.getElementById("preview-pane");
+  if (typeof force === "boolean") p.classList.toggle("open", force);
+  else p.classList.toggle("open");
+}
+
+function openPreviewContent(title, htmlOrText, isHtml = false) {
+  document.getElementById("preview-pane-title").textContent = title;
+  const body = document.getElementById("preview-pane-body");
+  if (isHtml) body.innerHTML = htmlOrText;
+  else body.innerHTML = `<pre class="code-pre" style="max-height:none">${escapeHtml(htmlOrText)}</pre>`;
+  togglePreviewPane(true);
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+async function loadHarnessConfig() {
+  currentConfig = await api("/api/harness/config");
+  const effortMap = { off: "关", low: "低", medium: "中", high: "高", max: "极" };
+  const speedMap = { fast: "极速", balanced: "均衡", safe: "稳健" };
+  const engineMap = { dsh_sdk: "DSH SDK", deep_agents: "DeepAgents" };
+  const engLbl = engineMap[currentConfig.runtime_engine] || currentConfig.runtime_engine;
+  const spdLbl = speedMap[currentConfig.speed_mode] || currentConfig.speed_mode;
+  const activeSkills = (currentConfig.enabled_skills && currentConfig.enabled_skills.length)
+    ? currentConfig.enabled_skills
+    : (currentConfig.available_skills || []);
+  const label = `${engLbl} · ${currentConfig.model} · 推理:${effortMap[currentConfig.reasoning_effort] || currentConfig.reasoning_effort} · ${spdLbl} · 技能:${activeSkills.length}`;
+  document.querySelectorAll(".model-btn-label").forEach(el => el.textContent = label);
+  document.getElementById("top-model-pill").textContent = label;
+  document.getElementById("settings-cfg-summary").textContent = JSON.stringify({
+    runtime_engine: currentConfig.runtime_engine,
+    model: currentConfig.model,
+    reasoning_effort: currentConfig.reasoning_effort,
+    dsh_reasoning_effort: currentConfig.dsh_reasoning_effort,
+    speed_mode: currentConfig.speed_mode,
+    batch_size: currentConfig.batch_size,
+    max_tokens: currentConfig.max_tokens,
+    enabled_skills: activeSkills,
+    dsh_sdk_ready: Boolean(currentConfig.dsh_sdk_runtime && currentConfig.dsh_sdk_runtime.available),
+    updated_by: currentConfig.updated_by,
+  }, null, 2);
+  renderModelPopover("welcome-pop");
+  renderModelPopover("docked-pop");
+}
+
+function renderModelPopover(popId) {
+  if (!currentConfig) return;
+  const pop = document.getElementById(popId);
+  const allSkills = currentConfig.available_skills || [];
+  const activeSkills = (currentConfig.enabled_skills && currentConfig.enabled_skills.length)
+    ? currentConfig.enabled_skills
+    : allSkills;
+
+  const enginesHtml = [["dsh_sdk", "DSH SDK"], ["deep_agents", "Deep Agents"]].map(([k, lbl]) => `
+    <button class="effort-btn ${k === currentConfig.runtime_engine ? 'active' : ''}" onclick="updateFourControls({runtime_engine:'${k}'})">${lbl}</button>
+  `).join("");
+
+  const modelsHtml = Object.entries(currentConfig.options.models).map(([k, v]) => `
+    <div class="pop-opt ${k === currentConfig.model ? 'selected' : ''}" onclick="updateFourControls({model:'${k}'})">
+      <span>${v.label}</span>
+      <span>${k === currentConfig.model ? '✓' : ''}</span>
+    </div>
+  `).join("");
+
+  const efforts = [["off", "关"], ["low", "低"], ["medium", "中"], ["high", "高"], ["max", "极"]].map(([k, lbl]) => `
+    <button class="effort-btn ${k === currentConfig.reasoning_effort ? 'active' : ''}" onclick="updateFourControls({reasoning_effort:'${k}'})">${lbl}</button>
+  `).join("");
+
+  const speeds = [["fast", "极速"], ["balanced", "均衡"], ["safe", "稳健"]].map(([k, lbl]) => `
+    <button class="effort-btn ${k === currentConfig.speed_mode ? 'active' : ''}" onclick="updateFourControls({speed_mode:'${k}'})">${lbl}</button>
+  `).join("");
+
+  const skillsHtml = allSkills.map(sid => {
+    const on = activeSkills.includes(sid);
+    return `<button class="effort-btn ${on ? 'active' : ''}" onclick="toggleSkillSelection('${sid}')">${on ? '✓ ' : ''}${escapeHtml(sid)}</button>`;
+  }).join("");
+
+  pop.style.width = "330px";
+  pop.style.maxHeight = "440px";
+  pop.style.overflowY = "auto";
+  pop.innerHTML =
+    `<div class="pop-sec">接入底座（SDK / Deep Agents）</div><div class="effort-row">${enginesHtml}</div>` +
+    `<div class="pop-sec">模型选择</div>${modelsHtml}` +
+    `<div class="pop-sec">推理强度</div><div class="effort-row">${efforts}</div>` +
+    `<div class="pop-sec">速度档位</div><div class="effort-row">${speeds}</div>` +
+    `<div class="pop-sec">技能开关（按需挂载 SKILL.md 与 MCP）</div><div class="effort-row" style="flex-wrap:wrap">${skillsHtml}</div>`;
+}
+
+function toggleModelPopover(popId) {
+  const pop = document.getElementById(popId);
+  const wasOpen = pop.classList.contains("open");
+  document.querySelectorAll(".model-popover").forEach(p => p.classList.remove("open"));
+  if (!wasOpen) pop.classList.add("open");
+}
+
+async function updateFourControls(patch) {
+  if (!currentConfig) return;
+  const allSkills = currentConfig.available_skills || [];
+  const curSkills = (currentConfig.enabled_skills && currentConfig.enabled_skills.length)
+    ? currentConfig.enabled_skills
+    : allSkills;
+  const nextPayload = {
+    runtime_engine: patch.runtime_engine || currentConfig.runtime_engine || "deep_agents",
+    model: patch.model || currentConfig.model,
+    reasoning_effort: patch.reasoning_effort || currentConfig.reasoning_effort,
+    speed_mode: patch.speed_mode || currentConfig.speed_mode || "balanced",
+    enabled_skills: patch.enabled_skills !== undefined ? patch.enabled_skills : curSkills,
+  };
+  try {
+    await api("/api/harness/config", {
+      method: "PUT",
+      body: JSON.stringify(nextPayload)
+    });
+    await loadHarnessConfig();
+    await loadSkills();
+    toast(`已更新：${nextPayload.runtime_engine} · ${nextPayload.model} · 推理:${nextPayload.reasoning_effort} · 速度:${nextPayload.speed_mode}`);
+  } catch (e) {
+    toast("切换失败（RBAC 拦截）：" + e.message);
+  }
+}
+
+async function toggleSkillSelection(skillId) {
+  if (!currentConfig) return;
+  const allSkills = currentConfig.available_skills || [];
+  const cur = (currentConfig.enabled_skills && currentConfig.enabled_skills.length)
+    ? [...currentConfig.enabled_skills]
+    : [...allSkills];
+  const idx = cur.indexOf(skillId);
+  if (idx >= 0) {
+    if (cur.length <= 1) {
+      toast("至少保留 1 项启用技能");
+      return;
+    }
+    cur.splice(idx, 1);
+  } else {
+    cur.push(skillId);
+  }
+  await updateFourControls({ enabled_skills: cur });
+}
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".composer-right")) {
+    document.querySelectorAll(".model-popover").forEach(p => p.classList.remove("open"));
+  }
+});
+
+function insertSampleCrawl(inputId = "welcome-input") {
+  const el = document.getElementById(inputId);
+  el.value = "请帮我爬取 https://www.amazon.de/dp/B0CCXDC51S 的评论，并总结降级过程与核心差评痛点";
+  el.focus();
+}
+
+function quickAsk(text) {
+  document.getElementById("welcome-input").value = text;
+  sendFrom("welcome-input");
+}
+
+function runAutoTask(prompt) {
+  switchView("chat", document.querySelector('.nav-item[data-view="chat"]'));
+  quickAsk(prompt);
+}
+
+async function loadChatHistory() {
+  const data = await api("/api/agent/history");
+  chatMessagesCache = data.messages || [];
+  if (chatMessagesCache.length > 0) {
+    document.getElementById("welcome-stage").style.display = "none";
+    document.getElementById("stream-stage").style.display = "flex";
+    renderChatMessages();
+  }
+}
+
+function setStreamMode(mode) {
+  streamMode = mode;
+  document.getElementById("stab-chat").classList.toggle("active", mode === "chat");
+  document.getElementById("stab-trace").classList.toggle("active", mode === "trace");
+  renderChatMessages();
+}
+
+function renderChatMessages() {
+  const box = document.getElementById("messages-list");
+  box.innerHTML = "";
+  chatMessagesCache.forEach(m => {
+    if (m.role === "user") {
+      const div = document.createElement("div");
+      div.className = "bubble-user selectable";
+      div.textContent = m.content;
+      box.appendChild(div);
+    } else {
+      const div = document.createElement("div");
+      div.className = "bubble-ai selectable";
+      const trace = m.tool_trace || [];
+      let traceHtml = "";
+      if (trace.length) {
+        const chips = trace.map(t => `<span class="trace-chip">🔧 ${escapeHtml(t.tool)}</span>`).join("");
+        const details = streamMode === "trace"
+          ? `<div style="margin-top:8px;font-family:Consolas,monospace;font-size:11.5px;color:#475569">${trace.map(t => `• ${escapeHtml(t.tool)}(${escapeHtml(JSON.stringify(t.args))})\n  → ${escapeHtml(t.result_summary || "")}`).join("\n")}</div>`
+          : "";
+        traceHtml = `<div class="trace-summary">已完成 · 调用了 <strong>${trace.length}</strong> 个确定性 Tool<div class="trace-chips">${chips}</div>${details}</div>`;
+      }
+      div.innerHTML = traceHtml + `<div>${escapeHtml(m.content)}</div><div class="ai-meta"><span>引擎：${escapeHtml(m.model_used || "")}</span></div>`;
+      box.appendChild(div);
+    }
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendFrom(inputId) {
+  const inp = document.getElementById(inputId);
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = "";
+
+  document.getElementById("welcome-stage").style.display = "none";
+  document.getElementById("stream-stage").style.display = "flex";
+
+  chatMessagesCache.push({ role: "user", content: text });
+  chatMessagesCache.push({ role: "assistant", content: "⏳ 正在唤醒 Deep Agents 自主规划并执行工具（若触发 Playwright 实时爬取约需 5~20 秒）...", tool_trace: [], model_used: "running" });
+  renderChatMessages();
+
+  const t0 = performance.now();
+  try {
+    const res = await api("/api/agent/chat", { method: "POST", body: JSON.stringify({ message: text }) });
+    const sec = ((performance.now() - t0) / 1000).toFixed(1);
+    chatMessagesCache[chatMessagesCache.length - 1] = {
+      role: "assistant",
+      content: res.reply,
+      tool_trace: res.tool_trace || [],
+      model_used: `${res.model_used} · ${sec}s`,
+    };
+    renderChatMessages();
+
+    // 若本次调用涉及爬取/分析/导出，自动刷新右侧预览栏与左侧竞品列表
+    const toolsUsed = (res.tool_trace || []).map(t => t.tool);
+    if (toolsUsed.length) {
+      const traceDump = (res.tool_trace || []).map(t => `【Tool: ${t.tool}】\n参数：${JSON.stringify(t.args)}\n结果摘要：${t.result_summary}`).join("\n\n");
+      openPreviewContent("最新工具执行产物（实时同步）", traceDump);
+      loadProducts();
+      loadFiles();
+      loadFallbackStatus();
+    }
+  } catch (e) {
+    chatMessagesCache[chatMessagesCache.length - 1] = { role: "assistant", content: "执行失败：" + e.message, tool_trace: [], model_used: "error" };
+    renderChatMessages();
+  }
+}
+
+async function loadProducts() {
+  try {
+    const data = await api("/api/plugins/amazon-review/products");
+    document.getElementById("ws-count").textContent = data.products.length;
+    document.getElementById("ws-products").innerHTML = data.products.map(p => `
+      <div class="ws-item" title="${escapeHtml(p.title)}" onclick="quickInspectAsin('${p.asin}')">
+        📦 ${p.asin} · ${p.site} (${p.raw_count}条)
+      </div>
+    `).join("");
+
+    const sel = document.getElementById("asin-select");
+    sel.innerHTML = data.products.map(p => `<option value="${p.asin}">[${p.site}] ${p.asin} · ${p.raw_count}条 · ${(p.title||"").slice(0,36)}</option>`).join("");
+    if (data.products.length) await loadInsights();
+  } catch {}
+}
+
+function quickInspectAsin(asin) {
+  switchView("chat", document.querySelector('.nav-item[data-view="chat"]'));
+  quickAsk(`请分析竞品 ${asin} 的分层加权纠偏结果和 1-2 星差评核心痛点`);
+}
+
+async function runDirectCrawl() {
+  const url = document.getElementById("direct-crawl-url").value.trim();
+  if (!url) { toast("请先输入 Amazon 链接或 ASIN"); return; }
+  const btn = document.getElementById("direct-crawl-btn");
+  btn.disabled = true; btn.textContent = "Playwright 采集中...";
+  try {
+    const res = await api("/api/plugins/amazon-review/crawl", { method: "POST", body: JSON.stringify({ url_or_asin: url }) });
+    toast(res.ok ? `采集完成：${res.asin} 走 ${res.used_tier} 抓回 ${res.captured_count} 条 (${res.elapsed_sec}s)` : `采集熔断：${res.aborted_reason}`);
+    await Promise.all([loadProducts(), loadFallbackStatus()]);
+  } catch (e) {
+    toast("采集失败：" + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = "Playwright 三级降级爬取";
+  }
+}
+
+async function openInChromeForDeepCrawl() {
+  const url = document.getElementById("direct-crawl-url").value.trim() || document.getElementById("asin-select").value;
+  if (!url) { toast("请先输入 Amazon 链接或 ASIN"); return; }
+  try {
+    const res = await api("/api/plugins/amazon-review/open-in-chrome", { method: "POST", body: JSON.stringify({ url_or_asin: url }) });
+    toast(`已在浏览器打开 ${res.asin}，请点击 Chrome 插件深采并一键推送回 127.0.0.1:8015！`);
+  } catch (e) {
+    toast("打开失败：" + e.message);
+  }
+}
+
+async function loadInsights() {
+  const asin = document.getElementById("asin-select").value;
+  if (!asin) return;
+  const ins = await api(`/api/plugins/amazon-review/insights/${asin}`);
+  document.getElementById("kpi-total").textContent = ins.total_analyzed;
+  document.getElementById("kpi-vp").textContent = `VP 真实购买占比 ${ins.vp_summary.vp_pct}%`;
+  document.getElementById("kpi-raw-star").textContent = ins.avg_stars_raw + " ★";
+  document.getElementById("kpi-cor-star").textContent = ins.avg_stars_corrected + " ★";
+  document.getElementById("kpi-neg").textContent = ins.negative_count;
+
+  document.getElementById("focus-bars").innerHTML = (ins.by_key_focus || []).slice(0, 6).map(x => `
+    <div class="bar-row"><div class="bar-head"><span>${escapeHtml(x.label)}</span><span>${x.corrected_pct}%</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, x.corrected_pct)}%"></div></div></div>
+  `).join("") || "<p style='color:var(--muted)'>暂无数据</p>";
+
+  document.getElementById("neg-bars").innerHTML = (ins.negative_focus_breakdown || []).slice(0, 6).map(x => `
+    <div class="bar-row"><div class="bar-head"><span>${escapeHtml(x.label)}</span><span>${x.count} 条 (${x.pct_of_negative}%)</span></div>
+    <div class="bar-track"><div class="bar-fill danger" style="width:${Math.min(100, x.pct_of_negative)}%"></div></div></div>
+  `).join("") || "<p style='color:var(--muted)'>暂无 1-2 星差评</p>";
+
+  document.getElementById("variant-tbody").innerHTML = (ins.by_variant || []).slice(0, 8).map(v => `
+    <tr><td>${escapeHtml(v.variant)}</td><td>${v.count}</td><td>${v.avg_stars}★</td><td>${v.negative_rate_pct}%</td></tr>
+  `).join("");
+}
+
+async function exportCurrentAsin() {
+  const asin = document.getElementById("asin-select").value;
+  if (!asin) return;
+  const res = await api(`/api/plugins/amazon-review/export/${asin}`, { method: "POST" });
+  toast(`已导出 ${res.excel_filename} / HTML / MD 至 exports/`);
+  await loadFiles();
+}
+
+async function loadSkills() {
+  const data = await api("/api/harness/skills");
+  document.getElementById("plugins-list").innerHTML = data.skills.map(s => `
+    <div class="plugin-row">
+      <div>
+        <div style="font-size:14.5px;font-weight:700">${escapeHtml(s.name)} <span style="font-size:11.5px;color:var(--primary)">v${escapeHtml(s.version)}</span></div>
+        <div style="font-size:12.5px;color:var(--muted);margin:4px 0 8px">${escapeHtml(s.description)}</div>
+        <div style="font-size:11.5px;color:var(--text-2);margin-bottom:6px">SKILL.md：<code>${escapeHtml(s.skill_md)}</code></div>
+        <div class="trace-chips">${(s.tools||[]).map(t => `<span class="trace-chip">${escapeHtml(t)}</span>`).join("")}</div>
+      </div>
+      <div class="switch" style="opacity:${s.enabled === false ? 0.35 : 1};cursor:pointer" title="${s.enabled === false ? '点击启用' : '点击停用'}" onclick="toggleSkillSelection('${escapeHtml(s.skill_id)}')"></div>
+    </div>
+  `).join("");
+}
+
+async function loadFiles() {
+  const root = document.getElementById("file-root-select").value;
+  const data = await api(`/api/files/list?root=${root}`);
+  document.getElementById("files-tbody").innerHTML = data.files.map(f => `
+    <tr>
+      <td>${escapeHtml(f.name)}</td>
+      <td>${(f.size_bytes/1024).toFixed(1)} KB</td>
+      <td>
+        <button class="btn btn-soft" style="padding:4px 8px;font-size:11px" onclick="previewFile('${root}','${escapeHtml(f.name)}')">预览</button>
+        <button class="btn btn-danger" style="padding:4px 8px;font-size:11px" onclick="deleteFile('${root}','${escapeHtml(f.name)}')">删除</button>
+      </td>
+    </tr>
+  `).join("") || "<tr><td colspan='3' style='color:var(--muted)'>目录为空</td></tr>";
+}
+
+async function previewFile(root, name) {
+  try {
+    const res = await api(`/api/files/preview?root=${root}&filename=${encodeURIComponent(name)}`);
+    document.getElementById("file-preview-title").textContent = `预览：${root}/${res.name}`;
+    document.getElementById("file-preview-box").textContent = res.content;
+  } catch (e) { toast("预览失败：" + e.message); }
+}
+
+async function deleteFile(root, name) {
+  try {
+    await api(`/api/files/delete?root=${root}&filename=${encodeURIComponent(name)}`, { method: "DELETE" });
+    toast("已删除 " + name);
+    await loadFiles();
+  } catch (e) { toast("删除失败：" + e.message); }
+}
+
+async function createDemoNote() {
+  const fname = document.getElementById("new-file-name").value.trim() || "ops_memo.md";
+  await api("/api/files/write", {
+    method: "POST",
+    body: JSON.stringify({ root: "workspace", filename: fname, content: `# 运营复盘笔记\n- 创建人：${currentUser.username}\n- 已验证受控沙箱防 ../ 路径穿越。\n` })
+  });
+  document.getElementById("file-root-select").value = "workspace";
+  await loadFiles();
+  toast("已写入 workspace/" + fname);
+}
+
+async function loadFallbackStatus() {
+  try {
+    const data = await api("/api/plugins/amazon-review/fallback-scheduler/status");
+    document.getElementById("fallback-tbody").innerHTML = data.tiers.map(t => `
+      <tr>
+        <td><strong>${t.tier}</strong></td>
+        <td>P${t.base_priority}</td>
+        <td>${t.success_count}</td>
+        <td>${t.failure_count}</td>
+        <td>${Math.round(t.success_rate * 100)}%</td>
+        <td>${t.in_cooldown ? `冷却中 (${t.cooldown_remaining_sec}s)` : "健康可用"}</td>
+        <td>${t.last_signal}</td>
+      </tr>
+    `).join("");
+  } catch {}
+}
+
+async function loadUsers() {
+  const tbody = document.getElementById("users-tbody");
+  try {
+    const data = await api("/api/admin/users");
+    tbody.innerHTML = data.users.map(u => `
+      <tr><td>${escapeHtml(u.username)}</td><td>${escapeHtml(u.display_name)}</td><td>${u.role}</td><td>${u.is_active ? "启用" : "禁用"}</td></tr>
+    `).join("");
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="4" style="color:#b45309">RBAC 权限隔离生效：${escapeHtml(e.message)}</td></tr>`;
+  }
+}
+
+async function createTeamUser() {
+  try {
+    await api("/api/admin/users", {
+      method: "POST",
+      body: JSON.stringify({
+        username: document.getElementById("new-u-name").value.trim(),
+        display_name: document.getElementById("new-u-name").value.trim(),
+        password: document.getElementById("new-u-pass").value,
+        role: document.getElementById("new-u-role").value
+      })
+    });
+    toast("新账号创建成功");
+    await loadUsers();
+  } catch (e) { toast("创建失败：" + e.message); }
+}
+
+if (authToken) enterApp();
+</script>
+</body>
+</html>

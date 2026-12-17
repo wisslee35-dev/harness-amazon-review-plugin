@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Amazon 评论 12 维采集助手</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="header">
+    <h1>Amazon 评论 12 维采集助手</h1>
+    <span id="siteBadge" class="badge">--</span>
+  </div>
+
+  <div class="card">
+    <div class="kv"><span>当前 ASIN</span><strong id="asinVal">未识别</strong></div>
+    <div class="kv"><span>已去重评论</span><strong id="countVal">0 条</strong></div>
+    <div class="kv"><span>切片进度</span><strong id="sliceVal">0 / 0</strong></div>
+    <div class="kv"><span>LAOWU 联动</span><strong id="bridgeVal">检测中...</strong></div>
+    <div id="statusText" class="status">请打开 Amazon 商品页或评论页</div>
+    <div id="errorBox" class="error" style="display:none;"></div>
+  </div>
+
+  <div class="card">
+    <label>关键词二次挖掘（逗号分隔，深挖 5 星大池）</label>
+    <input id="keywordsInput" type="text" value="quality, size, gift, broken, price" />
+
+    <div class="grid2">
+      <div>
+        <label>每切片最多页数 (1~10)</label>
+        <input id="maxPagesInput" type="number" min="1" max="10" value="10" />
+      </div>
+      <div>
+        <label>最小延时 (ms，建议 ≥3500)</label>
+        <input id="minDelayInput" type="number" min="1500" step="500" value="3500" />
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label>当前账号槽位（限流轮换）</label>
+        <input id="profileIdInput" type="text" value="profile_01" />
+      </div>
+      <div>
+        <label>本地分析引擎地址</label>
+        <input id="backendUrlInput" type="text" value="http://127.0.0.1:8015" />
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button id="btnStart">开始 12 维采集</button>
+    <button id="btnGrabCurrent" class="secondary">抓当前可见页</button>
+    <button id="btnStop" class="danger">暂停</button>
+  </div>
+
+  <div class="actions">
+    <button id="btnResume" class="ghost">继续断点</button>
+    <button id="btnPush" class="success">推送至本地分析引擎</button>
+    <button id="btnExport" class="ghost">导出 JSON</button>
+  </div>
+
+  <div class="footer">
+    <button id="btnPollNow" class="link">立即拉取 LAOWU 任务</button>
+    <button id="btnClear" class="link">清空当前 ASIN 断点缓存</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

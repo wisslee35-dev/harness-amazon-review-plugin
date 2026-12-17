@@ -1,0 +1,35 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Python & Virtualenv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+*.spec
+*.log
+
+# Local Runtime Data, DBs & Browser Profiles
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/.dsh_last_url
+data/webview_profile/
+exports/
+workspace/
+workspace_files/
+dsh_runtime/node_modules/
+dsh_runtime/.playwright-mcp/
+
+# Local Windows Shortcuts & Personal Resume / Interview Prep Files
+*.lnk
+简历解读与修改建议/
+吴嘉成_跨境电商AI应用工程师_简历.*
+吴嘉成_跨境电商运营_简历.*
+吴嘉成_跨境电商AI运营与自动化_通用简历.*
+吴嘉成_AI应用工程师面试特训站.html
